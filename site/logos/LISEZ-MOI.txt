@@ -1,0 +1,5 @@
+Dépose ici les logos officiels autorisés :
+starvoiles.png
+duna.png
+
+Le site affiche automatiquement leur nom si les logos ne sont pas présents.

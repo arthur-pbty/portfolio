@@ -1,0 +1,8 @@
+.git
+.gitignore
+target
+site
+scripts
+preview_*.png
+README.md
+*.zip

@@ -1,0 +1,13 @@
+# À ajouter dans le Caddyfile existant, sur le même serveur que Rust :
+portfolio.arthurp.fr {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8080
+}
+
+# Si tu veux le portfolio directement sur arthurp.fr, remplace le nom
+# du site ci-dessus et vérifie qu'aucun autre service n'utilise déjà ce domaine.
+# Si Caddy est dans un autre LXC, remplace 127.0.0.1 par l'IP privée du serveur Rust
+# et configure BIND_ADDR=0.0.0.0:8080 et une règle de pare-feu interne.
+
+# Pour une page 502/503 assortie au portfolio même lorsque Rust est arrêté,
+# consulte aussi deploy/Caddyfile.with-errors.example.

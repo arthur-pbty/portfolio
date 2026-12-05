@@ -1,0 +1,15 @@
+services:
+  portfolio:
+    build: .
+    image: arthur-portfolio:local
+    container_name: arthur-portfolio
+    restart: unless-stopped
+    environment:
+      BIND_ADDR: 0.0.0.0:8080
+    ports:
+      - "8080:8080"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

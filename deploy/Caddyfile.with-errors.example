@@ -1,0 +1,17 @@
+# À adapter : Caddy et Rust peuvent être sur deux machines différentes.
+# Copie deploy/caddy-error-fallback/{502,503}.html sur le système qui exécute Caddy,
+# à /srv/arthur-portfolio-errors/ (lisible par l’utilisateur du service Caddy).
+# Ces deux pages sont entièrement autonomes et s'affichent même si Rust est arrêté.
+
+portfolio.arthurp.fr {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8080
+
+    handle_errors 502 503 {
+        root * /srv/arthur-portfolio-errors
+        rewrite * /{err.status_code}.html
+        header Cache-Control "no-store"
+        header X-Robots-Tag "noindex, nofollow"
+        file_server
+    }
+}

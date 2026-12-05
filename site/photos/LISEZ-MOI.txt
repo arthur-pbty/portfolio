@@ -1,0 +1,8 @@
+Dépose tes vraies photos ici, en conservant ces noms :
+01-couverture-voile.jpg
+02-couverture-informatique.jpg
+03-voile-action.jpg
+04-homelab.jpg
+
+Le script de construction réduit les grands fichiers et supprime leurs métadonnées EXIF.
+Les originaux restent dans ce dossier. Les illustrations prévues s'affichent si des images manquent.

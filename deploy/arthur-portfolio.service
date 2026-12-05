@@ -1,0 +1,22 @@
+[Unit]
+Description=Portfolio Arthur (serveur Rust statique)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=portfolio
+Group=portfolio
+Environment=BIND_ADDR=127.0.0.1:8080
+ExecStart=/opt/arthur-portfolio/arthur-portfolio
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

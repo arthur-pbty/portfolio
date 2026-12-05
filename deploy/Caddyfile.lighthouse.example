@@ -1,0 +1,11 @@
+# Exemple pour un site public servi par Caddy sur ton homelab.
+# Remplace le nom de domaine si ton portfolio n'est pas sur portfolio.arthurp.fr.
+portfolio.arthurp.fr {
+    encode zstd gzip
+    header {
+        Strict-Transport-Security "max-age=31536000"
+    }
+    # Si Caddy est dans un LXC différent, remplacer 127.0.0.1
+    # par l'IP PRIVÉE du LXC ou de la VM qui exécute Rust.
+    reverse_proxy 127.0.0.1:8080
+}
