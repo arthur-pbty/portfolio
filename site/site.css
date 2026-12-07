@@ -286,3 +286,29 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offs
   .sheet:not(.cover){content-visibility:auto;contain-intrinsic-size:auto 850px}
   @media print{.sheet:not(.cover){content-visibility:visible;contain-intrinsic-size:none}}
 }
+
+/* Mes sites (bloc commun, référence : docs/superpowers/plans/2026-12-07-harmonisation-sites.md) */
+.mes-sites{width:min(1340px,calc(100% - 44px));box-sizing:border-box;margin:40px auto 0;background:var(--paper);color:var(--ink);padding:48px 55px 40px;position:relative;box-shadow:0 9px 18px #1b263012,0 28px 55px #1b26300d}
+.mes-sites::before{content:'';position:absolute;right:0;top:0;background:var(--blue);width:20%;height:7px}
+.mes-sites-tete{display:grid;grid-template-columns:auto 1fr;gap:6px 40px;align-items:end;margin-bottom:28px}
+.mes-sites-tete .kicker{grid-column:1/-1;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.18em}
+.mes-sites h2{font:700 clamp(44px,5vw,72px)/.9 var(--display);letter-spacing:-.085em;margin:0}
+.mes-sites h2 .point{color:var(--coral)}
+.mes-sites-serif{font:italic 400 24px Georgia,serif;margin:0 0 6px}
+.mes-sites-liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));border-top:1px solid var(--ink)}
+.mes-sites-liste li>a,.mes-sites-liste li>span{display:grid;grid-template-columns:34px 1fr;gap:2px 10px;padding:16px 14px 18px 0;border-bottom:1px solid #1e252b33;text-decoration:none;color:inherit;height:100%}
+.mes-sites-liste .n{grid-row:span 3;font:500 11px var(--mono);color:var(--blue);padding-top:5px}
+.mes-sites-liste b{font:700 22px var(--display);letter-spacing:-.05em}
+.mes-sites-liste li>a span:last-child,.mes-sites-liste li>span>span:not(.n){font-size:14px;line-height:1.4;color:#505962}
+.mes-sites-liste a:hover b,.mes-sites-liste a:focus-visible b{color:var(--blue)}
+.mes-sites-liste em{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--coral);font-style:normal}
+.vers-mes-sites{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;text-decoration:none;border:1px solid var(--blue);color:var(--blue);padding:8px 12px;white-space:nowrap}
+.vers-mes-sites:hover{background:var(--blue);color:#fff}
+@media (max-width:760px){.mes-sites{width:calc(100% - 20px);padding:34px 22px 28px;margin-top:24px}.mes-sites-tete{grid-template-columns:1fr}.vers-mes-sites{padding:6px 8px;font-size:10px}}
+@media (max-width:600px){.vms-tous{display:none}}
+@media print{.mes-sites,.vers-mes-sites{display:none!important}}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.palmares-liens{display:inline-flex;gap:18px;flex-wrap:wrap}
+.lien-titre{text-decoration:none;color:inherit}
+.lien-titre:hover{color:var(--blue)}
+@media print{.topbar-actions .vers-mes-sites{display:none!important}}

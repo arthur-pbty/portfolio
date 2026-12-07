@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /errors/
+Disallow: /healthz
+Sitemap: https://portfolio.arthurp.fr/sitemap.xml
