@@ -306,6 +306,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offs
 .vers-mes-sites:hover{background:var(--blue);color:#fff}
 @media (max-width:760px){.mes-sites{width:calc(100% - 20px);padding:34px 22px 28px;margin-top:24px}.mes-sites-tete{grid-template-columns:1fr}.vers-mes-sites{padding:6px 8px;font-size:10px}}
 @media (max-width:600px){.vms-tous{display:none}}
+@media (max-width:480px){.topbar nav{display:none}}
 @media print{.mes-sites,.vers-mes-sites{display:none!important}}
 .topbar-actions{display:flex;align-items:center;gap:10px}
 .palmares-liens{display:inline-flex;gap:18px;flex-wrap:wrap}
