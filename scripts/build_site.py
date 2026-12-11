@@ -41,14 +41,12 @@ SOCIAL_IMAGE = BASE_URL + '/og/portfolio.jpg'
 
 
 def font(size: int, bold: bool = False):
-    # Cette police est utilisée pour RENDRE une image JPEG, pas distribuée dans le projet.
-    candidates = [
-        '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf' if bold else '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
-        '/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf' if bold else '/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf',
-    ]
-    for candidate in candidates:
-        if Path(candidate).exists(): return ImageFont.truetype(candidate, size)
-    return ImageFont.load_default()
+    """Polices du site (woff2, licence OFL, dans scripts/fonts) : l'image d'aperçu a la même typographie que les pages,
+    même dans l'image Docker de construction qui n'a aucune police système."""
+    fonts = Path(__file__).resolve().parent / 'fonts'
+    f = ImageFont.truetype(str(fonts / ('space-grotesk.woff2' if bold else 'dm-sans.woff2')), size)
+    f.set_variation_by_name('Bold' if bold else 'Regular')
+    return f
 
 
 def generate_social_card() -> None:
@@ -304,7 +302,12 @@ def main() -> None:
     links=['/','/mentions-legales','/confidentialite']
     from xml.sax.saxutils import escape
     sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sitemap+=''.join(f'  <url><loc>{escape(BASE_URL + path)}</loc></url>\n' for path in links)
+    # lastmod : date de dernière modification du fichier source de la page (Bing s'en sert pour savoir quoi revisiter)
+    import datetime
+    sources={'/':'index.html','/mentions-legales':'mentions-legales.html','/confidentialite':'confidentialite.html'}
+    def lastmod(path):
+        return datetime.datetime.fromtimestamp((SITE/sources[path]).stat().st_mtime,datetime.timezone.utc).strftime('%Y-%m-%d')
+    sitemap+=''.join(f'  <url><loc>{escape(BASE_URL + path)}</loc><lastmod>{lastmod(path)}</lastmod></url>\n' for path in links)
     sitemap+='</urlset>\n'
     (DIST/'sitemap.xml').write_text(sitemap,encoding='utf-8')
     from check_mes_sites import verifier
