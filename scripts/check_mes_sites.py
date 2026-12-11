@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 
 COURANT = 'https://portfolio.arthurp.fr'  # à adapter dans chaque dépôt
 SITES = ['https://arthurp.fr', 'https://portfolio.arthurp.fr', 'https://regates.arthurp.fr',
-         'https://homelab.arthurp.fr', 'https://links.arthurp.fr', 'https://contact.arthurp.fr',
+         'https://sailstats.arthurp.fr', 'https://homelab.arthurp.fr', 'https://links.arthurp.fr', 'https://contact.arthurp.fr',
          'https://clock.arthurp.fr']
 
 
