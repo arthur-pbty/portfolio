@@ -1,4 +1,22 @@
 {
   "site_url": "https://portfolio.arthurp.fr",
-  "note": "Renseigne l’URL publique EXACTE de ce portfolio (sans slash final). Si tu utilises arthurp.fr, remplace-la par https://arthurp.fr."
+  "note": "Renseigne l’URL publique EXACTE de ce portfolio (sans slash final). Si tu utilises arthurp.fr, remplace-la par https://arthurp.fr.",
+  "card": {
+    "kicker": "PORTFOLIO PERSONNEL  /  EDITION WEB",
+    "badge": "VOILE  +  INFORMATIQUE",
+    "d1": "Sportif de haut niveau en voile",
+    "d2": "et étudiant en informatique",
+    "foot": "PORTFOLIO  •  PROJETS  •  PARTENARIATS",
+    "code1": "$ cargo run",
+    "code2": "linux / rust / homelab"
+  },
+  "card_en": {
+    "kicker": "PERSONAL PORTFOLIO  /  WEB EDITION",
+    "badge": "SAILING  +  COMPUTING",
+    "d1": "High-level competitive sailor",
+    "d2": "and computer science student",
+    "foot": "PORTFOLIO  •  PROJECTS  •  PARTNERSHIPS",
+    "code1": "$ cargo run",
+    "code2": "linux / rust / homelab"
+  }
 }

@@ -13,6 +13,19 @@ use std::{env, net::SocketAddr};
 
 static DIST: Dir<'static> = include_dir!("$CARGO_MANIFEST_DIR/dist");
 
+/// URLs publiques des pages, en français puis en anglais (sous /en/).
+const PAGES: [&str; 6] = ["/", "/mentions-legales", "/confidentialite", "/en/", "/en/legal-notice", "/en/privacy"];
+
+/// Le mode maintenance remplace les pages (dans les deux langues) par la page 503 ; les assets restent servis.
+fn maintenance_blocks(path: &str, enabled: bool) -> bool {
+    enabled && PAGES.contains(&path)
+}
+
+/// Une adresse sous /en/ reçoit les pages d'erreur en anglais.
+fn is_english(path: &str) -> bool {
+    path == "/en" || path.starts_with("/en/")
+}
+
 const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'";
 
 #[tokio::main]
@@ -70,6 +83,9 @@ fn canonical_redirect(path: &str) -> Option<&'static str> {
         "/index.html" => Some("/"),
         "/mentions-legales.html" | "/mentions-legales/" => Some("/mentions-legales"),
         "/confidentialite.html" | "/confidentialite/" => Some("/confidentialite"),
+        "/en" | "/en/index.html" => Some("/en/"),
+        "/en/legal-notice.html" | "/en/legal-notice/" => Some("/en/legal-notice"),
+        "/en/privacy.html" | "/en/privacy/" => Some("/en/privacy"),
         _ => None,
     }
 }
@@ -89,16 +105,24 @@ fn public_asset_path(path: &str) -> &str {
         "/" => "index.html",
         "/mentions-legales" => "mentions-legales.html",
         "/confidentialite" => "confidentialite.html",
+        "/en/" => "en/index.html",
+        "/en/legal-notice" => "en/legal-notice.html",
+        "/en/privacy" => "en/privacy.html",
         _ => path.trim_start_matches('/'),
     }
 }
 
 /// Retourne la page magazine correspondant au code, avec son statut HTTP réel.
 /// Une réponse d'erreur ne doit pas être mise en cache par le navigateur.
-fn error_page(status: StatusCode, head_only: bool) -> Response {
-    let filename = format!("errors/{}.html", status.as_u16());
+fn error_page(status: StatusCode, head_only: bool, english: bool) -> Response {
+    let filename = if english {
+        format!("errors/en/{}.html", status.as_u16())
+    } else {
+        format!("errors/{}.html", status.as_u16())
+    };
     let (body, content_type) = match DIST.get_file(&filename) {
         Some(file) => (file.contents(), "text/html; charset=utf-8"),
+        None if english => ("The site is temporarily unavailable.\n".as_bytes(), "text/plain; charset=utf-8"),
         None => ("Le site est momentanément indisponible.\n".as_bytes(), "text/plain; charset=utf-8"),
     };
     let mut response = Response::new(if head_only { Body::empty() } else { Body::from(body) });
@@ -107,6 +131,7 @@ fn error_page(status: StatusCode, head_only: bool) -> Response {
     common_headers(headers);
     headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(content_type));
     headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    headers.insert(header::CONTENT_LANGUAGE, HeaderValue::from_static(if english { "en" } else { "fr" }));
     headers.insert("x-robots-tag", HeaderValue::from_static("noindex, nofollow"));
     headers.insert(header::CONTENT_LENGTH, HeaderValue::from_str(&body.len().to_string()).expect("valid length"));
     if status == StatusCode::METHOD_NOT_ALLOWED {
@@ -132,21 +157,20 @@ fn mime(path: &str) -> String {
 
 async fn serve_asset(request: Request<Body>) -> Response {
     let head_only = request.method() == Method::HEAD;
+    let request_path = request.uri().path();
+    let english = is_english(request_path);
     if request.method() != Method::GET && !head_only {
-        return error_page(StatusCode::METHOD_NOT_ALLOWED, false);
+        return error_page(StatusCode::METHOD_NOT_ALLOWED, false, english);
     }
 
-    let request_path = request.uri().path();
     // Un mode maintenance optionnel permet de présenter une vraie page 503.
     // Les assets /assets/ et le favicon restent accessibles pour son style.
-    if matches!(request_path, "/" | "/mentions-legales" | "/confidentialite")
-        && env::var("MAINTENANCE_MODE").as_deref() == Ok("1")
-    {
-        return error_page(StatusCode::SERVICE_UNAVAILABLE, head_only);
+    if maintenance_blocks(request_path, env::var("MAINTENANCE_MODE").as_deref() == Ok("1")) {
+        return error_page(StatusCode::SERVICE_UNAVAILABLE, head_only, english);
     }
     // Les pages d'erreur internes ne sont jamais des URLs publiques.
     if request_path.starts_with("/errors/") {
-        return error_page(StatusCode::FORBIDDEN, head_only);
+        return error_page(StatusCode::FORBIDDEN, head_only, english);
     }
     if let Some(canonical) = canonical_redirect(request_path) {
         return redirect_to(canonical);
@@ -156,7 +180,7 @@ async fn serve_asset(request: Request<Body>) -> Response {
     // Les pages .html sont servies seulement depuis leurs URLs propres.
     let path = public_asset_path(request_path);
     if path.starts_with('.') || path.contains("..") || path.ends_with(".br") || path.ends_with(".gz") {
-        return error_page(StatusCode::FORBIDDEN, head_only);
+        return error_page(StatusCode::FORBIDDEN, head_only, english);
     }
     if path.is_empty()
         || path.contains("..")
@@ -164,18 +188,18 @@ async fn serve_asset(request: Request<Body>) -> Response {
         || path.contains('%')
         || !path.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_' | b'.' | b'/'))
     {
-        return error_page(StatusCode::NOT_FOUND, head_only);
+        return error_page(StatusCode::NOT_FOUND, head_only, english);
     }
 
     let Some(file) = DIST.get_file(path) else {
         // Une page principale absente du binaire est une erreur interne,
         // contrairement à une URL inconnue (404).
-        let status = if matches!(request_path, "/" | "/mentions-legales" | "/confidentialite") {
+        let status = if PAGES.contains(&request_path) {
             StatusCode::INTERNAL_SERVER_ERROR
         } else {
             StatusCode::NOT_FOUND
         };
-        return error_page(status, head_only);
+        return error_page(status, head_only, english);
     };
     // Ne jamais exposer directement les fichiers intermédiaires compressés.
     let accepts = request.headers().get(header::ACCEPT_ENCODING)
@@ -218,6 +242,9 @@ async fn serve_asset(request: Request<Body>) -> Response {
         headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("public, max-age=31536000, immutable"));
     } else if path.ends_with(".html") || path == "robots.txt" || path == "sitemap.xml" {
         headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("public, max-age=0, must-revalidate"));
+        if path.ends_with(".html") {
+            headers.insert(header::CONTENT_LANGUAGE, HeaderValue::from_static(if path.starts_with("en/") { "en" } else { "fr" }));
+        }
     } else {
         // Photos / logos / favicon remplacés sous le même nom.
         headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("public, max-age=3600"));
@@ -234,7 +261,7 @@ async fn serve_asset(request: Request<Body>) -> Response {
 
 #[cfg(test)]
 mod tests {
-    use super::{accepts_encoding, canonical_redirect, public_asset_path, serve_asset, error_page};
+    use super::{accepts_encoding, canonical_redirect, error_page, is_english, maintenance_blocks, public_asset_path, serve_asset, DIST};
     use axum::{body::Body, http::{header, Request, StatusCode}};
     #[test]
     fn respects_encoding_qvalues() {
@@ -256,7 +283,7 @@ mod tests {
 
     #[tokio::test]
     async fn pages_respond_under_clean_urls() {
-        for path in ["/", "/mentions-legales", "/confidentialite"] {
+        for path in ["/", "/mentions-legales", "/confidentialite", "/en/", "/en/legal-notice", "/en/privacy"] {
             let request = Request::builder().uri(path).body(Body::empty()).unwrap();
             let response = serve_asset(request).await;
             assert_eq!(response.status(), StatusCode::OK, "{path}");
@@ -272,6 +299,12 @@ mod tests {
             ("/confidentialite.html", "/confidentialite"),
             ("/mentions-legales/", "/mentions-legales"),
             ("/confidentialite/", "/confidentialite"),
+            ("/en", "/en/"),
+            ("/en/index.html", "/en/"),
+            ("/en/legal-notice.html", "/en/legal-notice"),
+            ("/en/legal-notice/", "/en/legal-notice"),
+            ("/en/privacy.html", "/en/privacy"),
+            ("/en/privacy/", "/en/privacy"),
         ] {
             let request = Request::builder().uri(old).body(Body::empty()).unwrap();
             let response = serve_asset(request).await;
@@ -307,6 +340,7 @@ mod tests {
             ("/robots.txt", "text/plain"),
             ("/sitemap.xml", "application/xml"),
             ("/og/portfolio.jpg", "image/jpeg"),
+            ("/og/portfolio-en.jpg", "image/jpeg"),
         ] {
             let req = Request::builder().uri(path).body(Body::empty()).unwrap();
             let res = serve_asset(req).await;
@@ -318,11 +352,63 @@ mod tests {
     #[test]
     fn server_error_pages_are_packaged() {
         for status in [StatusCode::INTERNAL_SERVER_ERROR, StatusCode::SERVICE_UNAVAILABLE] {
-            let response = error_page(status, false);
+            let response = error_page(status, false, false);
             assert_eq!(response.status(), status);
             assert_eq!(response.headers()[header::CONTENT_TYPE], "text/html; charset=utf-8");
         }
     }
 
-}
+    async fn body_text(response: axum::response::Response) -> String {
+        let bytes = axum::body::to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        String::from_utf8(bytes.to_vec()).unwrap()
+    }
 
+    #[tokio::test]
+    async fn pages_announce_their_language() {
+        for (path, lang) in [("/", "fr"), ("/confidentialite", "fr"), ("/en/", "en"), ("/en/privacy", "en")] {
+            let request = Request::builder().uri(path).body(Body::empty()).unwrap();
+            let response = serve_asset(request).await;
+            assert_eq!(response.headers()[header::CONTENT_LANGUAGE], lang, "{path}");
+            assert!(body_text(response).await.contains(&format!("<html lang=\"{lang}\">")), "{path}");
+        }
+    }
+
+    #[tokio::test]
+    async fn errors_under_en_are_in_english() {
+        let request = Request::builder().uri("/en/page-inexistante").body(Body::empty()).unwrap();
+        let response = serve_asset(request).await;
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+        assert_eq!(response.headers()[header::CONTENT_LANGUAGE], "en");
+        let body = body_text(response).await;
+        assert!(body.contains("<html lang=\"en\">") && body.contains("Page not found"));
+
+        let request = Request::builder().uri("/page-inexistante").body(Body::empty()).unwrap();
+        let body = body_text(serve_asset(request).await).await;
+        assert!(body.contains("<html lang=\"fr\">") && body.contains("Page introuvable"));
+
+        let request = Request::builder().method("POST").uri("/en/").body(Body::empty()).unwrap();
+        let response = serve_asset(request).await;
+        assert_eq!(response.status(), StatusCode::METHOD_NOT_ALLOWED);
+        assert_eq!(response.headers()[header::CONTENT_LANGUAGE], "en");
+    }
+
+    #[test]
+    fn english_detection_and_packaged_error_pages() {
+        assert!(is_english("/en") && is_english("/en/") && is_english("/en/privacy"));
+        assert!(!is_english("/") && !is_english("/english") && !is_english("/mentions-legales"));
+        for code in [403, 404, 405, 500, 503] {
+            assert!(DIST.get_file(format!("errors/en/{code}.html")).is_some(), "{code}");
+        }
+    }
+
+    #[test]
+    fn maintenance_covers_both_languages() {
+        for path in ["/", "/mentions-legales", "/confidentialite", "/en/", "/en/legal-notice", "/en/privacy"] {
+            assert!(maintenance_blocks(path, true), "{path}");
+            assert!(!maintenance_blocks(path, false), "{path}");
+        }
+        for path in ["/assets/site.css", "/favicon.ico", "/og/portfolio-en.jpg", "/healthz"] {
+            assert!(!maintenance_blocks(path, true), "{path}");
+        }
+    }
+}

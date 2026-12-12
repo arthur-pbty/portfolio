@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Vérifie que la page contient le bloc « Mes sites » complet, dans l'ordre, avec le site courant marqué."""
+import re
 import sys
 from html.parser import HTMLParser
 
@@ -25,7 +26,8 @@ class Lecteur(HTMLParser):
         if tag == 'section':
             self.profondeur += 1
         if tag == 'a' and a.get('href', '').startswith('https://'):
-            self.vus.append(a['href'].rstrip('/'))
+            # la page anglaise pointe vers la version /en/ de chaque site
+            self.vus.append(re.sub(r'/en/?$', '', a['href'].rstrip('/')))
         if a.get('aria-current') == 'page':
             self.vus.append('COURANT')
 

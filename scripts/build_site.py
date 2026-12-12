@@ -38,6 +38,19 @@ url_parts = urlparse(BASE_URL)
 if url_parts.scheme != 'https' or not url_parts.netloc or url_parts.path not in ('', '/') or url_parts.query or url_parts.fragment:
     raise SystemExit('SITE_URL doit être une URL HTTPS absolue, ex. https://portfolio.arthurp.fr')
 SOCIAL_IMAGE = BASE_URL + '/og/portfolio.jpg'
+SOCIAL_IMAGE_EN = BASE_URL + '/og/portfolio-en.jpg'
+
+# Pages publiques : fichier source (dans site/) -> URL propre. Les pages anglaises sont sous /en/.
+PAGES = {
+    'index.html': '/',
+    'mentions-legales.html': '/mentions-legales',
+    'confidentialite.html': '/confidentialite',
+    'en/index.html': '/en/',
+    'en/legal-notice.html': '/en/legal-notice',
+    'en/privacy.html': '/en/privacy',
+}
+# Chaque page française et sa traduction (hreflang du sitemap)
+TRANSLATIONS = {'/': '/en/', '/mentions-legales': '/en/legal-notice', '/confidentialite': '/en/privacy'}
 
 
 def font(size: int, bold: bool = False):
@@ -49,9 +62,9 @@ def font(size: int, bold: bool = False):
     return f
 
 
-def generate_social_card() -> None:
-    """Une vraie image d'aperçu sans service externe ni photo non autorisée."""
-    output = DIST / 'og' / 'portfolio.jpg'
+def generate_social_card(CARD: dict, filename: str) -> None:
+    """Une vraie image d'aperçu sans service externe ni photo non autorisée (une par langue)."""
+    output = DIST / 'og' / filename
     output.parent.mkdir(parents=True,exist_ok=True)
     if Image is None:
         raise SystemExit('Pillow est nécessaire pour générer og/portfolio.jpg. Exécute pip install -r requirements-build.txt')
@@ -79,18 +92,18 @@ def generate_social_card() -> None:
     # seconde vignette "code" en bas, décalée façon collage.
     draw.rounded_rectangle((870,438,1171,588),radius=4,fill='#102848')
     draw.rounded_rectangle((885,450,1156,575),radius=2,fill='#192d4d')
-    draw.text((903,472),'$ cargo run',font=font(25,True),fill='#e7ec7b')
-    draw.text((903,522),'linux / rust / homelab',font=font(17),fill='#c8dce3')
-    draw.text((58,56),'PORTFOLIO PERSONNEL  /  EDITION WEB',font=font(18,True),fill='#2447d8')
+    draw.text((903,472),CARD['code1'],font=font(25,True),fill='#e7ec7b')
+    draw.text((903,522),CARD['code2'],font=font(17),fill='#c8dce3')
+    draw.text((58,56),CARD['kicker'],font=font(18,True),fill='#2447d8')
     draw.line((58,94,689,94),fill='#2447d8',width=2)
     draw.text((55,135),'ARTHUR',font=font(91,True),fill='#1e252b')
     draw.text((55,232),'PUECHBERTY.',font=font(67,True),fill='#2447d8')
     draw.rounded_rectangle((55,358,666,415),radius=2,fill='#e7ec7b')
-    draw.text((70,368),'VOILE  +  INFORMATIQUE',font=font(28,True),fill='#1e252b')
-    draw.text((58,459),'Sportif de haut niveau en voile',font=font(23),fill='#233044')
-    draw.text((58,495),'et étudiant en informatique',font=font(23),fill='#233044')
+    draw.text((70,368),CARD['badge'],font=font(28,True),fill='#1e252b')
+    draw.text((58,459),CARD['d1'],font=font(23),fill='#233044')
+    draw.text((58,495),CARD['d2'],font=font(23),fill='#233044')
     draw.line((58,575,691,575),fill='#9baab2',width=1)
-    draw.text((58,587),'PORTFOLIO  •  PROJETS  •  PARTENARIATS',font=font(14,True),fill='#263551')
+    draw.text((58,587),CARD['foot'],font=font(14,True),fill='#263551')
     img.save(output, 'JPEG', quality=85, optimize=True, progressive=True, exif=b'')
 
 
@@ -124,15 +137,15 @@ def improve_html_images(html_text: str) -> str:
 
 
 def improve_html_metadata(html_text: str, page: str) -> str:
-    path={'index.html':'/','mentions-legales.html':'/mentions-legales','confidentialite.html':'/confidentialite'}[page]
+    path=PAGES[page]
     replacements={
         '__CANONICAL_URL__':BASE_URL+path,
-        '__OG_IMAGE_URL__':SOCIAL_IMAGE,
+        '__OG_IMAGE_URL__':SOCIAL_IMAGE_EN if page.startswith('en/') else SOCIAL_IMAGE,
         '__SITE_URL__':BASE_URL,
     }
     for placeholder,replacement in replacements.items():
         html_text=html_text.replace(placeholder,replacement)
-    if page=='index.html': html_text=improve_html_images(html_text)
+    if page in ('index.html','en/index.html'): html_text=improve_html_images(html_text)
     if os.environ.get('USE_REMOTE_FONTS','1') == '0':
         html_text=re.sub(r'<link[^>]*href="https://fonts\.googleapis\.com[^>]*>', '',html_text)
         html_text=re.sub(r'<link[^>]*href="https://fonts\.gstatic\.com[^>]*>', '',html_text)
@@ -286,36 +299,48 @@ def main() -> None:
     main_js=asset('app.js',js_compact((SITE/'app.js').read_text(encoding='utf-8')).encode('utf-8'))
     assets={'__MAIN_CSS__':'/'+main_css,'__LEGAL_CSS__':'/'+legal_css,'__ERROR_CSS__':error_css,'__APP_JS__':'/'+main_js}
     optimize_images()
-    generate_social_card()
-    for filename in ('index.html','mentions-legales.html','confidentialite.html'):
+    generate_social_card(SETTINGS['card'],'portfolio.jpg')
+    generate_social_card(SETTINGS['card_en'],'portfolio-en.jpg')
+    for filename in PAGES:
         txt=(SITE/filename).read_text(encoding='utf-8')
         for placeholder,replacement in assets.items():txt=txt.replace(placeholder,replacement)
         txt=improve_html_metadata(txt,filename)
+        (DIST/filename).parent.mkdir(parents=True,exist_ok=True)
         (DIST/filename).write_text(minimize_html(txt),encoding='utf-8')
-    errors=DIST/'errors';errors.mkdir(parents=True,exist_ok=True)
-    for code in (403,404,405,500,503):
-        txt=(SITE/'errors'/f'{code}.html').read_text(encoding='utf-8')
-        for placeholder,replacement in assets.items():txt=txt.replace(placeholder,replacement)
-        (errors/f'{code}.html').write_text(minimize_html(txt),encoding='utf-8')
+    for lang in ('','en'):
+        errors=DIST/'errors'/lang;errors.mkdir(parents=True,exist_ok=True)
+        for code in (403,404,405,500,503):
+            txt=(SITE/'errors'/lang/f'{code}.html').read_text(encoding='utf-8')
+            for placeholder,replacement in assets.items():txt=txt.replace(placeholder,replacement)
+            (errors/f'{code}.html').write_text(minimize_html(txt),encoding='utf-8')
     shutil.copy2(SITE/'favicon.ico',DIST/'favicon.ico')
     (DIST/'robots.txt').write_text('User-agent: *\nAllow: /\nDisallow: /errors/\nDisallow: /healthz\nSitemap: '+BASE_URL+'/sitemap.xml\n',encoding='utf-8')
-    links=['/','/mentions-legales','/confidentialite']
     from xml.sax.saxutils import escape
-    sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
     # lastmod : date de dernière modification du fichier source de la page (Bing s'en sert pour savoir quoi revisiter)
     import datetime
-    sources={'/':'index.html','/mentions-legales':'mentions-legales.html','/confidentialite':'confidentialite.html'}
+    sources={path:filename for filename,path in PAGES.items()}
     def lastmod(path):
         return datetime.datetime.fromtimestamp((SITE/sources[path]).stat().st_mtime,datetime.timezone.utc).strftime('%Y-%m-%d')
-    sitemap+=''.join(f'  <url><loc>{escape(BASE_URL + path)}</loc><lastmod>{lastmod(path)}</lastmod></url>\n' for path in links)
+    # Chaque URL annonce ses deux langues (et x-default = français), comme les balises hreflang des pages.
+    for fr,en in TRANSLATIONS.items():
+        alternates=(f'<xhtml:link rel="alternate" hreflang="fr" href="{escape(BASE_URL+fr)}"/>'
+                    f'<xhtml:link rel="alternate" hreflang="en" href="{escape(BASE_URL+en)}"/>'
+                    f'<xhtml:link rel="alternate" hreflang="x-default" href="{escape(BASE_URL+fr)}"/>')
+        for path in (fr,en):
+            sitemap+=f'  <url><loc>{escape(BASE_URL + path)}</loc><lastmod>{lastmod(path)}</lastmod>{alternates}</url>\n'
     sitemap+='</urlset>\n'
     (DIST/'sitemap.xml').write_text(sitemap,encoding='utf-8')
     from check_mes_sites import verifier
-    erreurs_mes_sites=verifier(str(DIST/'index.html'))
-    if erreurs_mes_sites:raise SystemExit('\n'.join(erreurs_mes_sites))
+    from check_langues import verifier_parite
+    erreurs=verifier(str(DIST/'index.html'))+verifier(str(DIST/'en'/'index.html'))
+    erreurs+=verifier_parite(DIST/'index.html',DIST/'en'/'index.html')
+    erreurs+=verifier_parite(DIST/'mentions-legales.html',DIST/'en'/'legal-notice.html')
+    erreurs+=verifier_parite(DIST/'confidentialite.html',DIST/'en'/'privacy.html')
+    if erreurs:raise SystemExit('\n'.join(erreurs))
     precompress()
-    for page in DIST.glob('*.html'):
-        print(f'{page.name}: {page.stat().st_size:,} B ; gzip {(DIST/(page.name+".gz")).stat().st_size:,} B')
+    for page in sorted(DIST.glob('*.html'))+sorted(DIST.glob('en/*.html')):
+        print(f'{page.relative_to(DIST)}: {page.stat().st_size:,} B ; gzip {(page.parent/(page.name+".gz")).stat().st_size:,} B')
     print(f'Canonical: {BASE_URL}')
     print('Social preview: /og/portfolio.jpg (1200x630)')
     print('Reconstruire le binaire Rust avec docker compose up -d --build')

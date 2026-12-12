@@ -313,3 +313,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offs
 .lien-titre{text-decoration:none;color:inherit}
 .lien-titre:hover{color:var(--blue)}
 @media print{.topbar-actions .vers-mes-sites{display:none!important}}
+/* Langues : bouton FR/EN dans l'en-tête et bandeau de suggestion (affiché par app.js) */
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.lang-switch{font:500 12px var(--mono);letter-spacing:.08em;text-decoration:none;color:var(--ink);padding:8px 6px}.lang-switch:hover{color:var(--blue)}
+.lang-hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:14px;max-width:calc(100% - 24px);background:#1e252b;color:#f8f7f2;padding:10px 10px 10px 18px;box-shadow:0 14px 34px #15223340;font:14px var(--sans)}
+.lang-hint[hidden]{display:none}
+.lang-hint p{margin:0;flex:1}
+.lang-hint a{color:#e7ec7b;font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.lang-hint button{background:none;border:0;color:inherit;font-size:22px;line-height:1;padding:2px 8px;cursor:pointer}
+@media (max-width:760px){.lang-switch{padding:6px 4px;font-size:11px}.lang-hint{bottom:10px;width:calc(100% - 20px);font-size:13px;gap:10px}}
+@media print{.lang-hint,.lang-switch{display:none!important}}
