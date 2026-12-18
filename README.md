@@ -18,7 +18,7 @@ Le français est à la racine, l'anglais sous `/en/` (`/en/`, `/en/legal-notice`
 
 - `site/` : les sources éditables (HTML, CSS, JavaScript, photos, logos) ; `site/en/` pour l'anglais, `site/errors/` pour les pages d'erreur.
 - `site-settings.json` : adresse publique et réglages de l'image de partage. Une photo `site/og-cover.jpg` remplace l'illustration par défaut.
-- `scripts/build_site.py` : génère `dist/` (minification, assets versionnés, photos optimisées, image de partage, sitemap bilingue, précompression gzip et Brotli) et lance `check_mes_sites.py` et `check_langues.py`. `USE_REMOTE_FONTS=0` remplace Google Fonts par les polices locales.
+- `scripts/build_site.py` : génère `dist/` (minification, assets versionnés, photos optimisées, image de partage, sitemap bilingue, précompression gzip et Brotli) et lance `check_mes_sites.py` et `check_langues.py`. Les polices (`scripts/fonts/`) sont servies par le site.
 - `scripts/check_site.py`, `scripts/check_lighthouse_ready.py` : contrôles du site généré (liens, métadonnées, préparation Lighthouse).
 - `src/main.rs` : serveur Axum qui embarque `dist/` avec `include_dir`, sert la variante compressée acceptée, gère les redirections des anciennes adresses (`/index.html` → `/`, en 308) et les en-têtes de sécurité.
 - `deploy/` : exemples Caddy (`Caddyfile.*.example`), service systemd et pages 502/503 autonomes (`caddy-error-fallback/`) que Caddy sert quand le conteneur est arrêté.

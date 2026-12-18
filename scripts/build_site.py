@@ -146,9 +146,6 @@ def improve_html_metadata(html_text: str, page: str) -> str:
     for placeholder,replacement in replacements.items():
         html_text=html_text.replace(placeholder,replacement)
     if page in ('index.html','en/index.html'): html_text=improve_html_images(html_text)
-    if os.environ.get('USE_REMOTE_FONTS','1') == '0':
-        html_text=re.sub(r'<link[^>]*href="https://fonts\.googleapis\.com[^>]*>', '',html_text)
-        html_text=re.sub(r'<link[^>]*href="https://fonts\.gstatic\.com[^>]*>', '',html_text)
     return html_text
 
 
@@ -293,11 +290,15 @@ def precompress() -> None:
 def main() -> None:
     if DIST.exists():shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
-    main_css=asset('site.css',css_minify((SITE/'site.css').read_text(encoding='utf-8')).encode('utf-8'))
-    legal_css=asset('legal.css',css_minify((SITE/'legal.css').read_text(encoding='utf-8')).encode('utf-8'))
-    error_css=asset('error.css',css_minify((SITE/'error.css').read_text(encoding='utf-8')).encode('utf-8'))
+    # Polices hébergées par le site : une @font-face en tête de chaque feuille de style, et deux préchargées par les pages.
+    fonts={name:'/'+asset(f'{name}.woff2',(ROOT/'scripts'/'fonts'/f'{name}.woff2').read_bytes()) for name in ('dm-sans','space-grotesk','dm-mono-400','dm-mono-500')}
+    font_css=''.join(f'@font-face{{font-family:"{family}";src:url({fonts[name]}) format("woff2");font-weight:{weight};font-display:swap}}'
+                     for family,name,weight in (('DM Sans','dm-sans','100 1000'),('Space Grotesk','space-grotesk','300 700'),('DM Mono','dm-mono-400','400'),('DM Mono','dm-mono-500','500')))
+    main_css=asset('site.css',(font_css+css_minify((SITE/'site.css').read_text(encoding='utf-8'))).encode('utf-8'))
+    legal_css=asset('legal.css',(font_css+css_minify((SITE/'legal.css').read_text(encoding='utf-8'))).encode('utf-8'))
+    error_css=asset('error.css',(font_css+css_minify((SITE/'error.css').read_text(encoding='utf-8'))).encode('utf-8'))
     main_js=asset('app.js',js_compact((SITE/'app.js').read_text(encoding='utf-8')).encode('utf-8'))
-    assets={'__MAIN_CSS__':'/'+main_css,'__LEGAL_CSS__':'/'+legal_css,'__ERROR_CSS__':error_css,'__APP_JS__':'/'+main_js}
+    assets={'__FONT_SANS__':fonts['dm-sans'],'__FONT_DISPLAY__':fonts['space-grotesk'],'__MAIN_CSS__':'/'+main_css,'__LEGAL_CSS__':'/'+legal_css,'__ERROR_CSS__':error_css,'__APP_JS__':'/'+main_js}
     optimize_images()
     generate_social_card(SETTINGS['card'],'portfolio.jpg')
     generate_social_card(SETTINGS['card_en'],'portfolio-en.jpg')
