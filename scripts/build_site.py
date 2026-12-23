@@ -218,10 +218,16 @@ def asset(filename: str, payload: bytes) -> str:
     return name
 
 
+def espaces_insecables(html: str) -> str:
+    """Espace insécable avant « ? ! ; : » % € · » et après « « », pour qu'une ligne ne commence jamais par un signe seul. Balises, scripts et code intacts."""
+    morceaux = re.split(r'(<(?:script|style|pre|code|textarea)\b.*?</(?:script|style|pre|code|textarea)>|<[^>]+>)', html, flags=re.S)
+    return ''.join(m if m.startswith('<') else re.sub(r' (?=[?!;:»%€·])|(?<=«) ', '\u00a0', m) for m in morceaux)
+
+
 def minimize_html(text: str) -> str:
     text = re.sub(r'<!--.*?-->', '', text, flags=re.S)
     text = re.sub(r'>\s*\n\s*<', '><', text)
-    return text.strip() + '\n'
+    return espaces_insecables(text).strip() + '\n'
 
 
 def optimize_images() -> None:
