@@ -335,9 +335,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offs
 }
 @media screen and (max-width:820px){.brand{padding-block:10px}.vers-mes-sites,.lang-switch{padding:10px}}
 @media screen and (max-width:389px){.topbar{padding:0 12px;gap:8px}.brand{font-size:15px}.topbar-actions{gap:2px}.vers-mes-sites{letter-spacing:0;padding-inline:8px}}
+@media screen and (max-width:389px){.topbar-actions .print-btn{margin-left:6px}} /* deux boutons encadrés : ils ne se collent pas */
 /* Tablettes : le bouton d'impression se réduit à son icône pour laisser la place aux liens */
 @media screen and (max-width:1000px){.print-btn{font-size:0;gap:0;padding:11px}.print-btn svg{width:17px;height:17px}.topbar{gap:12px}.topbar nav{gap:14px}}
-@media screen and (max-width:346px){.print-btn{display:none}}
+@media screen and (max-width:354px){.print-btn{display:none}}
 @media screen and (max-width:880px){.topbar nav a:nth-child(1),.topbar nav a:nth-child(3){display:none}}
 @media screen{.palmares-liens a,.result-more{display:inline-block;padding-block:5px}.page-meta{opacity:.8}}
 @media screen{.index-mark,.page-meta span:last-child{white-space:nowrap}}
@@ -371,6 +372,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offs
   .intro-heading .sub,.sailing-title .aside{width:100%;max-width:none;text-align:left}
 }
 
+/* Texte agrandi : le slogan garde sa place entre le nom et le texte, les signes décoratifs aussi */
+@media screen and (min-width:741px){.cover-title{margin-bottom:calc(40px + 4.375vw)}}
+@media screen and (min-width:1440px){.cover-title{margin-bottom:103px}}
+@media screen{.intro-col .index{padding-right:56px}}
+@media screen and (max-width:740px){.intro-col .index{padding-right:42px}}
 /* Notes penchées : elles gardent leur place, sans jamais passer sur le texte d'à côté (police d'Android, texte agrandi) */
 @media screen and (min-width:741px){
   .partner-panel:nth-child(2){display:flex;flex-direction:column}
