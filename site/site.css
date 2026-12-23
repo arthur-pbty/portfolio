@@ -344,7 +344,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offs
 /* Tablettes et petits portables : le slogan et le texte s'arrêtent avant la photo */
 @media screen and (min-width:741px) and (max-width:1439px){.cover-title .turn{font-size:3.75vw;bottom:calc(-30px - 4.375vw)}}
 @media screen and (min-width:741px) and (max-width:1240px){.cover-desc{max-width:36vw}}
-@media screen and (min-width:741px) and (max-width:1040px){:lang(en) .cover-title .turn{font-size:3.05vw}}
+@media screen and (min-width:741px) and (max-width:899px){.cover-title .turn{font-size:3.4vw}}
+@media screen and (min-width:741px) and (max-width:1040px){:lang(en) .cover-title .turn{font-size:2.85vw}}
+@media screen and (min-width:1041px){:lang(en) .cover-title .turn{font-size:min(50px,3.4vw)}}
 /* En-tête : le menu s'efface avant de pousser les boutons hors de l'écran */
 @media screen and (max-width:640px){.topbar nav{display:none}}
 /* « 1er », « 9e » : l'exposant ne touche plus le chiffre */
@@ -357,15 +359,25 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offs
   .intro .page-meta{grid-column:1/-1}
   .cover{min-height:0}.cover .page-meta{margin:22px 21px 18px}
   .inknote{width:max-content;max-width:100%;margin-left:auto}
-  .cover-title .turn{font-size:min(35px,8.6vw);width:max-content;max-width:calc(100vw - 44px);white-space:normal;line-height:1.15}
+  /* Le slogan suit le nom au lieu d'être posé dessous : il ne peut plus le recouvrir. Taille réglée sur la police d'Android, la plus large. */
+  .cover-title .turn{position:relative;bottom:auto;margin-top:18px;font-size:min(35px,calc((100vw - 58px)/10.6));width:max-content;max-width:calc(100vw - 44px);white-space:normal;line-height:1.15}
+  .cover-desc{margin-top:38px}
 }
-@media screen and (max-width:740px){:lang(en) .cover-title .turn{font-size:min(35px,7.5vw)}}
+@media screen and (max-width:740px){:lang(en) .cover-title .turn{font-size:min(35px,calc((100vw - 58px)/12.7))}}
 /* Très petits téléphones : les grands titres et leurs légendes restent dans la feuille */
 @media screen and (max-width:360px){
   .vision h2{font-size:19vw}.palmares-heading h2{font-size:16.4vw}
   .intro-heading,.sailing-title{flex-wrap:wrap;gap:12px}
   .intro-heading .sub,.sailing-title .aside{width:100%;max-width:none;text-align:left}
 }
+
+/* Notes penchées : elles gardent leur place, sans jamais passer sur le texte d'à côté (police d'Android, texte agrandi) */
+@media screen and (min-width:741px){
+  .partner-panel:nth-child(2){display:flex;flex-direction:column}
+  .partner-panel .annotation{position:static;align-self:flex-end;margin:auto -9px -15px auto;padding-top:8px}
+  .tech .inknote{width:max-content;max-width:calc(57% - 80px)}
+}
+@media screen and (min-width:741px) and (max-width:900px){.tech .inknote{font-size:calc(17px + (100vw - 741px)*.044)}}
 
 /* Texte agrandi (accessibilité) : l'en-tête et le message de langue passent à la ligne au lieu de sortir de l'écran */
 @media screen{
