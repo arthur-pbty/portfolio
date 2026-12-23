@@ -263,7 +263,8 @@ def optimize_images() -> None:
                             webp=output/f'{original.stem}-{desired}.webp'
                             thumb.save(webp,'WEBP',quality=80,method=6,exif=b'')
                     else:
-                        im.thumbnail((900,500),Image.Resampling.LANCZOS)
+                        # Affichés sur 58 px de haut au plus : quatre fois cette taille suffit aux écrans les plus fins et à l'impression.
+                        im.thumbnail((900,232),Image.Resampling.LANCZOS)
                         if original.suffix.lower() in ('.jpg','.jpeg'):
                             im.convert('RGB').save(target,'JPEG',quality=86,optimize=True,progressive=True,exif=b'')
                         elif original.suffix.lower()=='.webp':

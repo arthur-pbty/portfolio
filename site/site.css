@@ -340,7 +340,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offs
 @media screen and (max-width:1000px){.print-btn{font-size:0;gap:0;padding:11px}.print-btn svg{width:17px;height:17px}.topbar{gap:12px}.topbar nav{gap:14px}}
 @media screen and (max-width:354px){.print-btn{display:none}}
 @media screen and (max-width:880px){.topbar nav a:nth-child(1),.topbar nav a:nth-child(3){display:none}}
-@media screen{.palmares-liens a,.result-more{display:inline-block;padding-block:5px}.page-meta{opacity:.8}}
+@media screen{.palmares-liens a,.result-more{display:inline-block;padding-block:5px}.page-meta{opacity:.8}.contact .page-meta{opacity:.9}}
 @media screen{.index-mark,.page-meta span:last-child{white-space:nowrap}}
 /* Tablettes et petits portables : le slogan et le texte s'arrêtent avant la photo */
 @media screen and (min-width:741px) and (max-width:1439px){.cover-title .turn{font-size:3.75vw;bottom:calc(-30px - 4.375vw)}}
