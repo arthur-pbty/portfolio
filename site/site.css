@@ -281,11 +281,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offs
 .skip-link:focus{transform:translateY(0)}
 @media (prefers-reduced-motion:reduce){.skip-link{transition:none!important}}
 @media print{.skip-link{display:none!important}}
-/* Réduit le travail de peinture des pages qui ne sont pas à l’écran, sans changer la maquette. */
-@supports (content-visibility:auto){
-  .sheet:not(.cover){content-visibility:auto;contain-intrinsic-size:auto 850px}
-  @media print{.sheet:not(.cover){content-visibility:visible;contain-intrinsic-size:none}}
-}
+/* En-têtes de section : le repère ne touche jamais le titre du chapitre */
+@media screen{.section-top{gap:16px}.section-top .kicker{text-wrap:balance}.section-top .index-mark{white-space:nowrap}}
 
 /* Mes sites (bloc commun, référence : docs/superpowers/plans/2026-12-07-harmonisation-sites.md) */
 .mes-sites{width:min(1340px,calc(100% - 44px));box-sizing:border-box;margin:40px auto 0;background:var(--paper);color:var(--ink);padding:48px 55px 40px;position:relative;box-shadow:0 9px 18px #1b263012,0 28px 55px #1b26300d}
